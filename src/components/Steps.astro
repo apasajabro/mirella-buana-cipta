@@ -1,0 +1,7 @@
+---
+interface Props {items: string[][];}
+const {items}=Astro.props;
+---
+<ol class="steps">
+  {items.map(([title,copy],i)=><li><span aria-hidden="true">{String(i+1).padStart(2,'0')}</span><div><h3>{title}</h3><p>{copy}</p></div></li>)}
+</ol>

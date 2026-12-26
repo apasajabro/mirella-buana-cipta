@@ -1,0 +1,14 @@
+---
+import Site from '../../layouts/Site.astro';
+import { appPrivacyPolicies } from '../../data/app-privacy-policies';
+---
+<Site title="Privacy Policy Center" description="Privacy policies for the website, apps, and games.">
+  <section class="shell page policy">
+    <h1>Privacy Policy Center</h1>
+    <h2>Website</h2><p><a href="/privacy-policy/">Website Privacy Policy</a></p>
+    <h2>Apps and games</h2>
+    {appPrivacyPolicies.length
+      ? <ul>{appPrivacyPolicies.map(({appName,description,href})=><li><a href={href}>{appName} Privacy Policy</a><p>{description}</p></li>)}</ul>
+      : <p>App and game privacy policies will be listed here when they are published.</p>}
+  </section>
+</Site>

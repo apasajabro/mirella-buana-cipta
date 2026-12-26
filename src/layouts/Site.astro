@@ -1,0 +1,76 @@
+---
+import '@fontsource-variable/dm-sans';
+import '@fontsource/instrument-serif';
+import '../styles/site.css';
+import brand from '../data/brand.json';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+const {title,description=brand.description,noindex=false}=Astro.props;
+const pageTitle=title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.lead}`;
+const current=Astro.url.pathname.replace(/\/?$/, '/');
+const canonical=Astro.site && new URL(current,Astro.site).href;
+const navigation = brand.style === 'studio'
+  ? [['Services','/#services'],['Company','/#company'],['Contact','/#contact']]
+  : brand.style === 'editorial'
+    ? [['Studio','/about/'],['Publishing','/publishing/'],['Contact','/contact/']]
+    : brand.style === 'launch'
+      ? [['Publishing','/publishing/'],['Development','/development/'],['Contact','/contact/']]
+      : [['Development','/development/'],['Publishing','/publishing/'],['Contact','/contact/']];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content={description} />
+  <title>{pageTitle}</title>
+  {canonical && !noindex && <link rel="canonical" href={canonical} />}
+  {(noindex || !canonical) && <meta name="robots" content="noindex, nofollow" />}
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:site_name" content={brand.name} />
+  <meta property="og:description" content={description} />
+  <meta property="og:locale" content="en_US" />
+  {canonical && <meta property="og:url" content={canonical} />}
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body class={brand.style}>
+  <a class="skip" href="#main-content">Skip to content</a>
+  <header class="masthead">
+    <div class="shell mast-inner">
+      <a class="brand" href="/" aria-label={`${brand.name} home`}><span>{brand.name.split(' ')[0]}</span><span class="brand-dot" aria-hidden="true"></span></a>
+      <nav class="desktop" aria-label="Main navigation">
+        {navigation.map(([label,href])=><a href={href} aria-current={href===current?'page':undefined}>{label}</a>)}
+      </nav>
+      <details class="mobile">
+        <summary>Menu</summary>
+        <nav aria-label="Main navigation">
+          {navigation.map(([label,href])=><a href={href} aria-current={href===current?'page':undefined}>{label}</a>)}
+        </nav>
+      </details>
+    </div>
+  </header>
+  <main id="main-content" tabindex="-1"><slot /></main>
+  <footer>
+    <div class="shell foot">
+      <div><a class="brand" href="/">{brand.name}</a><p>{brand.lead}</p></div>
+      <nav aria-label="Footer navigation">
+        <a href="/about/">Company</a><a href="/contact/">Contact</a>
+        <a href="/privacy-policy/">Website Privacy Policy</a><a href="/privacy-center/">Privacy Policy Center</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
+<script>
+const menu=document.querySelector<HTMLDetailsElement>('details.mobile');
+menu?.addEventListener('click',event=>{
+  if (event.target instanceof Element && event.target.closest('a')) menu.open=false;
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && menu?.open){menu.open=false;menu.querySelector('summary')?.focus();}
+});
+</script>

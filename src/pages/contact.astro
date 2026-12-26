@@ -1,0 +1,10 @@
+---
+import Site from '../layouts/Site.astro';
+import Contact from '../components/Contact.astro';
+import brand from '../data/brand.json';
+---
+<Site title="Contact" description={`Contact information for ${brand.name}.`}>
+  <section class="shell page">
+    <h1>Contact</h1><p class="intro">For Android development and game publishing inquiries.</p><Contact />
+  </section>
+</Site>
